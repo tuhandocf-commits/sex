@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freimaurerloge – Hauptnavigation</title>
+
+<style>
+:root{
+    --nav-height:72px;
+    --bg:#06060c;
+    --accent:#c9a84c;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+html,body{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    font-family:Inter,Arial,sans-serif;
+    background:var(--bg);
+}
+
+.navbar{
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    height:var(--nav-height);
+    background:rgba(6,6,12,.95);
+    backdrop-filter:blur(18px);
+    border-bottom:1px solid rgba(255,255,255,.08);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:14px;
+    z-index:99999;
+    padding:0 20px;
+}
+
+.brand{
+    position:absolute;
+    left:20px;
+    color:var(--accent);
+    font-weight:700;
+    letter-spacing:.08em;
+}
+
+.navbar button{
+    background:transparent;
+    color:#fff;
+    border:1px solid rgba(255,255,255,.15);
+    padding:12px 22px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:14px;
+    transition:.25s;
+}
+
+.navbar button:hover{
+    background:rgba(255,255,255,.08);
+}
+
+.navbar button.active{
+    background:rgba(201,168,76,.22);
+    border-color:rgba(201,168,76,.7);
+}
+
+#contentFrame{
+    position:absolute;
+    top:var(--nav-height);
+    left:0;
+    width:100%;
+    height:calc(100vh - var(--nav-height));
+    border:none;
+    background:#000;
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="brand">PORTAL</div>
+
+    <button class="active" data-page="Startseite.html">
+        Freimaurerloge
+    </button>
+
+    <button data-page="geistertrip.html">
+        Geistertrip
+    </button>
+
+    <button data-page="ghostbusters-equipment-blue.html">
+        Equipment
+    </button>
+</nav>
+
+<iframe id="contentFrame" src="Startseite.html"></iframe>
+
+<script>
+const frame = document.getElementById('contentFrame');
+const buttons = document.querySelectorAll('[data-page]');
+
+buttons.forEach(btn=>{
+    btn.addEventListener('click',()=>{
+        frame.src = btn.dataset.page;
+
+        buttons.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+    });
+});
+</script>
+
+</body>
+</html>

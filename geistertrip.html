@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPERATION EBERSBERG V2 — 24H TIMELINE</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #07070d;
+    --card-bg: rgba(18, 5, 5, 0.72);
+    --red: #d93025;
+    --red-bright: #ff3b2f;
+    --orange: #ff6230;
+    --text: rgba(255,255,255,0.88);
+    --text-dim: rgba(255,255,255,0.42);
+    --border: rgba(217, 48, 37, 0.18);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.5;
+  }
+
+  /* ── AMBIENT ORBS ── */
+  .bg-orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(140px); pointer-events: none; z-index: 0;
+  }
+  .bg-orb-1 {
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, rgba(180,20,10,0.16) 0%, transparent 70%);
+    top: -300px; right: -300px;
+    animation: orbFloat 14s ease-in-out infinite alternate;
+  }
+  .bg-orb-2 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(255,80,30,0.09) 0%, transparent 70%);
+    bottom: 15%; left: -200px;
+    animation: orbFloat 18s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes orbFloat { from { transform: translate(0,0); } to { transform: translate(50px,70px); } }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 60px 40px;
+    overflow: hidden;
+  }
+
+  /* Hero background image — dark misty forest */
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background-image: url('https://images.unsplash.com/photo-1448375240586-882707db888b?w=1800&q=80');
+    background-size: cover; background-position: center;
+    opacity: 0.07;
+    filter: saturate(0.4) brightness(0.6);
+  }
+  .hero-bg-grad {
+    position: absolute; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse at center top, rgba(180,10,5,0.18) 0%, transparent 60%),
+                linear-gradient(to bottom, transparent 60%, var(--black) 100%);
+  }
+
+  .hero::after {
+    content: ''; position: absolute; bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 1px; height: 140px;
+    background: linear-gradient(to bottom, var(--red), transparent);
+  }
+
+  .hero > * { position: relative; z-index: 1; }
+
+  .hero-eyebrow {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.38em; color: var(--red);
+    text-transform: uppercase; margin-bottom: 32px;
+    opacity: 0; animation: fadeUp 0.8s 0.3s ease forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 16vw, 200px);
+    line-height: 0.86; letter-spacing: 0.02em;
+    background: linear-gradient(135deg, #ffffff 0%, #ffb3a7 45%, var(--red) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    opacity: 0; animation: fadeUp 0.9s 0.5s ease forwards;
+  }
+
+  .hero-subtitle {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(12px, 1.8vw, 17px);
+    letter-spacing: 0.25em; color: var(--orange);
+    margin-top: 22px;
+    opacity: 0; animation: fadeUp 0.9s 0.7s ease forwards;
+  }
+
+  .hero-meta {
+    margin-top: 56px;
+    display: flex; gap: 48px;
+    align-items: center; justify-content: center;
+    opacity: 0; animation: fadeUp 0.9s 0.9s ease forwards;
+  }
+
+  .hero-meta-item { text-align: center; }
+
+  .hero-meta-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 32px; font-weight: 900;
+    color: var(--red-bright); display: block;
+  }
+
+  .hero-meta-label {
+    font-size: 10px; letter-spacing: 0.22em;
+    color: var(--text-dim); text-transform: uppercase; margin-top: 5px;
+  }
+
+  .hero-divider { width: 1px; height: 44px; background: var(--border); }
+
+  .scroll-hint {
+    position: absolute; bottom: 160px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0; animation: fadeUp 1s 1.3s ease forwards;
+  }
+
+  .scroll-hint span { font-size: 9px; letter-spacing: 0.3em; color: var(--text-dim); text-transform: uppercase; }
+
+  .scroll-dot {
+    width: 4px; height: 4px; background: var(--red); border-radius: 50%;
+    animation: scrollBounce 1.5s ease-in-out infinite;
+  }
+
+  @keyframes scrollBounce { 0%,100%{transform:translateY(0);opacity:1;} 50%{transform:translateY(9px);opacity:0.35;} }
+
+  /* ── PHASE SECTION ── */
+  .phase-section {
+    position: relative; z-index: 1;
+    padding: 100px 0 0;
+    opacity: 0; transform: translateY(50px);
+    transition: opacity 0.85s cubic-bezier(0.16,1,0.3,1), transform 0.85s cubic-bezier(0.16,1,0.3,1);
+  }
+  .phase-section.visible { opacity: 1; transform: translateY(0); }
+
+  /* Fullwidth image behind each section */
+  .section-img {
+    position: absolute; inset: 0; z-index: 0;
+    background-size: cover; background-position: center;
+    opacity: 0.055;
+    filter: saturate(0.3) brightness(0.5);
+    pointer-events: none;
+  }
+
+  /* Gradient mask so image fades in/out */
+  .section-img::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, var(--black) 0%, transparent 20%, transparent 80%, var(--black) 100%);
+  }
+
+  .section-inner {
+    position: relative; z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 48px 80px;
+  }
+
+  /* ── PHASE HEADER ── */
+  .phase-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    padding-bottom: 32px;
+    border-bottom: 1px solid rgba(217,48,37,0.15);
+    margin-bottom: 40px;
+    flex-wrap: wrap; gap: 16px;
+  }
+
+  .phase-header-left {}
+
+  .phase-eyebrow {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px; letter-spacing: 0.35em;
+    color: var(--red); text-transform: uppercase; margin-bottom: 10px;
+  }
+
+  .phase-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 7vw, 96px);
+    line-height: 0.9; letter-spacing: 0.02em;
+    color: white;
+  }
+
+  .phase-title.grad {
+    background: linear-gradient(135deg, #fff 0%, #ffb3a7 50%, var(--red) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  .phase-time-badge {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(217,48,37,0.1);
+    border: 1px solid rgba(217,48,37,0.28);
+    border-radius: 12px; padding: 10px 20px;
+    flex-shrink: 0;
+  }
+
+  .phase-time-dot {
+    width: 8px; height: 8px; background: var(--red-bright);
+    border-radius: 50%; box-shadow: 0 0 10px var(--red);
+    animation: pulseDot 2s ease-in-out infinite;
+  }
+  @keyframes pulseDot { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+
+  .phase-time-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px; font-weight: 700;
+    letter-spacing: 0.12em; color: var(--red-bright);
+  }
+
+  /* ── CARD GRID ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  .card-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .card-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+  /* Wide card spans full grid */
+  .card-wide { grid-column: 1 / -1; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 28px 32px;
+    backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+    position: relative; overflow: hidden;
+    transition: border-color 0.35s, box-shadow 0.35s, transform 0.35s;
+  }
+
+  .card::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at top left, rgba(217,48,37,0.055) 0%, transparent 55%);
+    pointer-events: none;
+  }
+
+  .card:hover {
+    border-color: rgba(217,48,37,0.42);
+    box-shadow: 0 0 50px rgba(217,48,37,0.1), 0 24px 60px rgba(0,0,0,0.55);
+    transform: translateY(-2px);
+  }
+
+  .card-label {
+    font-size: 9px; font-weight: 600;
+    letter-spacing: 0.3em; color: var(--red);
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(26px, 3vw, 36px);
+    line-height: 1.0; letter-spacing: 0.02em;
+    color: white; margin-bottom: 18px;
+  }
+
+  /* ── TASK LIST ── */
+  .task-list { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+
+  .task-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 11px 14px;
+    background: rgba(255,255,255,0.028);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    font-size: 13.5px; color: rgba(255,255,255,0.72);
+    line-height: 1.45;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .task-item:hover {
+    background: rgba(217,48,37,0.07);
+    border-color: rgba(217,48,37,0.22);
+  }
+
+  .task-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── INFO GRID (small 2-col inside card) ── */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+
+  .info-card {
+    background: rgba(255,255,255,0.028);
+    border: 1px solid rgba(255,255,255,0.065);
+    border-radius: 12px; padding: 14px 16px;
+    transition: background 0.2s;
+  }
+  .info-card:hover { background: rgba(217,48,37,0.06); }
+  .info-card-label { font-size: 9px; letter-spacing: 0.25em; color: var(--red); text-transform: uppercase; font-weight: 600; margin-bottom: 6px; }
+  .info-card-value { font-size: 13px; color: rgba(255,255,255,0.76); line-height: 1.45; }
+
+  /* ── COUNTDOWN PILL ── */
+  .countdown-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, rgba(255,98,48,0.12), rgba(217,48,37,0.18));
+    border: 1px solid rgba(255,98,48,0.32);
+    border-radius: 8px; padding: 8px 16px; margin-bottom: 18px;
+  }
+  .countdown-pill-text { font-family: 'Orbitron', monospace; font-size: 12px; font-weight: 700; color: var(--orange); letter-spacing: 0.06em; }
+
+  /* ── QUOTE ── */
+  .dramatic-quote {
+    margin-top: 18px; padding: 14px 18px;
+    border-left: 3px solid var(--red);
+    background: rgba(217,48,37,0.055);
+    border-radius: 0 10px 10px 0;
+    font-style: italic; font-size: 13.5px;
+    color: rgba(255,255,255,0.6); line-height: 1.6;
+  }
+
+  /* ── STATUS BADGES ── */
+  .status-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+
+  .badge {
+    padding: 4px 13px; border-radius: 100px;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .badge-muted { background: rgba(255,255,255,0.055); color: rgba(255,255,255,0.45); border: 1px solid rgba(255,255,255,0.1); }
+  .badge-red   { background: rgba(217,48,37,0.14); color: var(--red-bright); border: 1px solid rgba(217,48,37,0.32); }
+  .badge-orange{ background: rgba(255,98,48,0.1); color: var(--orange); border: 1px solid rgba(255,98,48,0.28); }
+
+  /* ── BIG STAT ── */
+  .big-stat {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(48px, 6vw, 80px);
+    font-weight: 900; color: var(--red-bright);
+    line-height: 1;
+  }
+  .big-stat-label { font-size: 11px; letter-spacing: 0.2em; color: var(--text-dim); text-transform: uppercase; margin-top: 6px; }
+
+  /* ── MIDNIGHT CARD ── */
+  .midnight-card {
+    border-color: rgba(217,48,37,0.45) !important;
+    box-shadow: 0 0 100px rgba(217,48,37,0.18), inset 0 0 80px rgba(217,48,37,0.04) !important;
+  }
+
+  .midnight-card::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(217,48,37,0.07) 0%, transparent 65%);
+    pointer-events: none; animation: midnightPulse 4s ease-in-out infinite;
+  }
+  @keyframes midnightPulse { 0%,100%{opacity:0.5;} 50%{opacity:1;} }
+
+  .unknown-banner {
+    margin-top: 22px; padding: 22px 24px;
+    background: rgba(217,48,37,0.07);
+    border: 1px dashed rgba(217,48,37,0.4);
+    border-radius: 14px; text-align: center;
+  }
+  .unknown-banner-title { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 0.1em; color: var(--red-bright); margin-bottom: 8px; }
+  .unknown-banner-text { font-size: 13px; color: var(--text-dim); letter-spacing: 0.04em; line-height: 1.6; }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    position: relative; z-index: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(217,48,37,0.2), transparent);
+    margin: 0 48px;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px);} to{opacity:1;transform:translateY(0);} }
+
+  /* ── MOBILE ── */
+  @media (max-width: 900px) {
+    .section-inner { padding: 0 20px 60px; }
+    .card-grid.cols-3, .card-grid.cols-2 { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: 1fr; }
+    .phase-header { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .phase-section { transition: none; opacity: 1; transform: none; }
+    .bg-orb { animation: none; }
+  }
+
+  /* ── FIXED COUNTDOWN ── */
+  .countdown-fixed {
+    position: fixed;
+    bottom: 22px; right: 22px;
+    z-index: 999;
+    background: rgba(18, 5, 5, 0.78);
+    border: 1px solid rgba(217,48,37,0.4);
+    border-radius: 16px;
+    padding: 16px 22px;
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 0 40px rgba(217,48,37,0.18), 0 12px 30px rgba(0,0,0,0.5);
+    text-align: center;
+    min-width: 220px;
+  }
+
+  .countdown-fixed-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px; font-weight: 700;
+    letter-spacing: 0.3em; color: var(--red);
+    text-transform: uppercase; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+  }
+
+  .countdown-fixed-dot {
+    width: 6px; height: 6px; background: var(--red-bright);
+    border-radius: 50%; box-shadow: 0 0 8px var(--red);
+    animation: pulseDot 2s ease-in-out infinite;
+  }
+
+  .countdown-fixed-units {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+
+  .countdown-fixed-unit { text-align: center; width: 44px; }
+
+  .countdown-fixed-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 24px; font-weight: 900;
+    color: var(--red-bright);
+    line-height: 1;
+    text-shadow: 0 0 12px rgba(217,48,37,0.45);
+    display: block; width: 100%; text-align: center;
+  }
+
+  .countdown-fixed-unit-label {
+    font-size: 8px; letter-spacing: 0.15em; color: var(--text-dim);
+    text-transform: uppercase; margin-top: 4px;
+  }
+
+  .countdown-fixed-sep {
+    font-family: 'Orbitron', monospace;
+    font-size: 20px; color: rgba(217,48,37,0.4);
+    transform: translateY(-5px);
+  }
+
+  .countdown-fixed-sub {
+    margin-top: 10px;
+    font-size: 9.5px; letter-spacing: 0.06em;
+    color: var(--text-dim);
+  }
+
+  @media (max-width: 600px) {
+    .countdown-fixed {
+      bottom: 12px; right: 12px; left: 12px;
+      min-width: unset; padding: 12px 16px;
+    }
+    .countdown-fixed-value { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+
+<!-- ════════════════ HERO ════════════════ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-bg-grad"></div>
+
+  <div class="hero-eyebrow">Operation Ebersberg V2 — Classified Briefing</div>
+  <h1 class="hero-title">EBERSBERG<br>V2</h1>
+  <div class="hero-subtitle">24H Mission Timeline · Geistertrip ins Unbekannte</div>
+
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <span class="hero-meta-value">6</span>
+      <div class="hero-meta-label">Phasen</div>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-value">24H</span>
+      <div class="hero-meta-label">Zeitplan</div>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-value">3</span>
+      <div class="hero-meta-label">Mitglieder</div>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-value">???</span>
+      <div class="hero-meta-label">Ausgang</div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Runter scrollen</span>
+    <div class="scroll-dot"></div>
+  </div>
+</section>
+
+<!-- ════════════════ PHASE I · 08:00 ════════════════ -->
+<section class="phase-section">
+  <div class="section-img" style="background-image: url('https://images.unsplash.com/photo-1530982011887-3cc11cc85693?w=1800&q=75');"></div>
+  <div class="section-inner">
+    <div class="phase-header">
+      <div class="phase-header-left">
+        <div class="phase-eyebrow">Phase I · Morgen · Tag 1</div>
+        <div class="phase-title">Ausrüstung &<br>Vorbereitung</div>
+      </div>
+      <div class="phase-time-badge">
+        <div class="phase-time-dot"></div>
+        <span class="phase-time-text">08:00 UHR</span>
+      </div>
+    </div>
+
+    <div class="card-grid cols-3">
+      <!-- Big task card -->
+      <div class="card card-wide">
+        <div class="card-label">Checkliste · Ausrüstung</div>
+        <div class="card-title">Equipment Check — Alles oder Nichts</div>
+        <ul class="task-list">
+          <li class="task-item"><span class="task-icon">📷</span><span>Kameras laden & Speicherkarten formatieren — alles muss einsatzbereit sein</span></li>
+          <li class="task-item"><span class="task-icon">🔋</span><span>Alle Akkupacks aufladen, Backup-Batterien bereitstellen — Stromausfall ist keine Option</span></li>
+          <li class="task-item"><span class="task-icon">🔦</span><span>Taschenlampen checken, Ersatzlampen einpacken — drei Lichtquellen pro Person</span></li>
+          <li class="task-item"><span class="task-icon">🧥</span><span>Uniformen & dunkle Kleidung rauslegen — kein helles Material, kein reflektierendes Gewebe</span></li>
+          <li class="task-item"><span class="task-icon">🎒</span><span>Rucksäcke packen: Erste-Hilfe-Set, Snacks, Powerbank, Kompass, Notfallpfeife</span></li>
+          <li class="task-item"><span class="task-icon">🗺️</span><span>Route zum Zielgebiet studieren, Ausstiegspunkte markieren, GPS-Koordinaten speichern</span></li>
+          <li class="task-item"><span class="task-icon">🧲</span><span>Kompass kalibrieren — Handysignale können im Wald wegbrechen</span></li>
+        </ul>
+        <div class="status-row">
+          <span class="badge badge-muted">Ausstehend</span>
+          <span class="badge badge-red">Prio: Kritisch</span>
+          <span class="badge badge-orange">Zeitfenster: 2h</span>
+        </div>
+      </div>
+
+      <!-- Stat cards -->
+      <div class="card">
+        <div class="card-label">Equipment · Gesamt</div>
+        <div class="big-stat">8</div>
+        <div class="big-stat-label">Pflicht-Items</div>
+        <div class="dramatic-quote" style="margin-top:14px;">Wer ohne vollständige Ausrüstung kommt, fährt nicht mit.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Zeitfenster</div>
+        <div class="big-stat">~2h</div>
+        <div class="big-stat-label">Für Vorbereitung</div>
+        <div class="dramatic-quote" style="margin-top:14px;">Hektik am Morgen kostet Leben in der Nacht. Jetzt in Ruhe — dann sicher.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Kamera-Setup</div>
+        <div class="card-title" style="font-size:22px;">Aufnahme läuft<br>ab 23:30</div>
+        <ul class="task-list" style="margin-top:8px;">
+          <li class="task-item"><span class="task-icon">🎬</span><span>Night-Vision Modus testen</span></li>
+          <li class="task-item"><span class="task-icon">💾</span><span>16GB Karten einlegen</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ════════════════ PHASE II · 10:00–14:00 ════════════════ -->
+<section class="phase-section">
+  <div class="section-img" style="background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1800&q=75'); background-position: center 40%;"></div>
+  <div class="section-inner">
+    <div class="phase-header">
+      <div class="phase-header-left">
+        <div class="phase-eyebrow">Phase II · Vormittag bis Mittag</div>
+        <div class="phase-title grad">Warten.<br>Schärfen.<br>Fokussieren.</div>
+      </div>
+      <div class="phase-time-badge">
+        <div class="phase-time-dot"></div>
+        <span class="phase-time-text">10:00 — 14:00 UHR</span>
+      </div>
+    </div>
+
+    <div class="countdown-pill" style="margin-bottom:32px;">
+      <span style="font-size:16px;">⏳</span>
+      <span class="countdown-pill-text">NUR NOCH ~10 STUNDEN BIS ZUM TRIP — KOPF FREI MACHEN</span>
+    </div>
+
+    <div class="card-grid cols-2">
+      <div class="card">
+        <div class="card-label">Lagebericht</div>
+        <div class="card-title">Aktuelle Lage</div>
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-card-label">Wetter</div>
+            <div class="info-card-value">12–16°C. Bewölkung 70% — perfekte Dunkelheit, kein Mondlicht.</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-label">Gruppe</div>
+            <div class="info-card-value">Alle 3 Mitglieder bestätigt. Treffpunkt gesichert.</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-label">Zielgebiet</div>
+            <div class="info-card-value">Koordinaten gespeichert. Waldgebiet: abgelegen, keine öffentlichen Wege.</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-label">Risiko-Level</div>
+            <div class="info-card-value">Mittel-Hoch. Notfallplan aktiviert. Kontaktperson informiert.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Mentale Vorbereitung</div>
+        <div class="card-title">Innere Stille</div>
+        <ul class="task-list">
+          <li class="task-item"><span class="task-icon">🔇</span><span>Musik aus. Kein Social Media. Den Kopf frei machen.</span></li>
+          <li class="task-item"><span class="task-icon">🧘</span><span>Fokus nach innen — Ängste anerkennen, dann loslassen</span></li>
+          <li class="task-item"><span class="task-icon">🚫</span><span>Abkoppeln von Außenstehenden. Keine unnötigen Gespräche.</span></li>
+          <li class="task-item"><span class="task-icon">📵</span><span>Handynutzung auf Minimum reduzieren — Akkus schonen</span></li>
+          <li class="task-item"><span class="task-icon">💤</span><span>Wenn möglich: 1–2h Schlafen. Die Nacht wird lang.</span></li>
+        </ul>
+        <div class="dramatic-quote">
+          „Wer den Schatten fürchtet, soll zu Hause bleiben. Wer ihn sucht — der ist dabei."
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ════════════════ PHASE III · 20:00–22:00 ════════════════ -->
+<section class="phase-section">
+  <div class="section-img" style="background-image: url('https://images.unsplash.com/photo-1557804506-669a67965ba0?w=1800&q=75');"></div>
+  <div class="section-inner">
+    <div class="phase-header">
+      <div class="phase-header-left">
+        <div class="phase-eyebrow">Phase III · Abend · Mobilisierung</div>
+        <div class="phase-title">Sammeln &<br>Ausrüstung<br>verteilen</div>
+      </div>
+      <div class="phase-time-badge">
+        <div class="phase-time-dot"></div>
+        <span class="phase-time-text">20:00 — 22:00 UHR</span>
+      </div>
+    </div>
+
+    <div class="card-grid cols-3">
+      <div class="card card-wide">
+        <div class="card-label">Treffpunkt · Mobilisierung</div>
+        <div class="card-title">Ab jetzt seid ihr das Team</div>
+        <ul class="task-list">
+          <li class="task-item"><span class="task-icon">🤝</span><span>Treffpunkt: Alle erscheinen pünktlich — wer zu spät kommt, bleibt zurück</span></li>
+          <li class="task-item"><span class="task-icon">🧥</span><span>Uniformen werden ausgegeben & angezogen — ab diesem Moment seid ihr das Team</span></li>
+          <li class="task-item"><span class="task-icon">🎒</span><span>Equipment-Verteilung: Jeder trägt seinen Teil — Kameras, Lampen</span></li>
+          <li class="task-item"><span class="task-icon">🔦</span><span>Taschenlampen werden erst JETZT herausgegeben — Disziplin. Keine frühe Nutzung.</span></li>
+          <li class="task-item"><span class="task-icon">📋</span><span>Letztes Briefing: Verhaltensregeln, Notfallplan, Handzeichen, Abbruchsignal</span></li>
+          <li class="task-item"><span class="task-icon">📞</span><span>Notfallkontakt anrufen — Standort durchgeben, erwartete Rückkehrzeit: 03:00 Uhr</span></li>
+        </ul>
+        <div class="status-row">
+          <span class="badge badge-red">Mobilisierung</span>
+          <span class="badge badge-orange">Alle müssen da sein</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Gruppenregeln</div>
+        <div class="card-title" style="font-size:22px;">Eiserne Regeln</div>
+        <ul class="task-list" style="margin-top:4px;">
+          <li class="task-item"><span class="task-icon">👥</span><span>Gruppe bleibt IMMER zusammen</span></li>
+          <li class="task-item"><span class="task-icon">🔕</span><span>Lautstärke auf Minimum</span></li>
+          <li class="task-item"><span class="task-icon">🚨</span><span>3x Pfeifen = Sofortiger Rückzug</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-label">Zeitdruck</div>
+        <div class="big-stat">~2h</div>
+        <div class="big-stat-label">Bis zum Aufbruch</div>
+        <div class="dramatic-quote" style="margin-top:12px;">Keine Hast. Aber keine Zeitverschwendung.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ════════════════ PHASE IV · BURGER KING ════════════════ -->
+<section class="phase-section">
+  <div class="section-img" style="background-image: url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1800&q=75');"></div>
+  <div class="section-inner">
+    <div class="phase-header">
+      <div class="phase-header-left">
+        <div class="phase-eyebrow">Phase IV · Letztes Abendmahl</div>
+        <div class="phase-title grad">Das Letzte<br>Abendmahl.</div>
+      </div>
+      <div class="phase-time-badge">
+        <div class="phase-time-dot"></div>
+        <span class="phase-time-text">ca. 21:30 UHR</span>
+      </div>
+    </div>
+
+    <div class="card-grid cols-2">
+      <div class="card">
+        <div class="card-label">Burger King · Energietank</div>
+        <div class="card-title">Energie für die Nacht</div>
+        <ul class="task-list">
+          <li class="task-item"><span class="task-icon">🍔</span><span>Burger King — Energie tanken bevor die Nacht beginnt. Wer weiß wann man wieder isst.</span></li>
+          <li class="task-item"><span class="task-icon">☕</span><span>Koffein. Viel Koffein. Energy Drinks. Die Nacht wird sehr lang.</span></li>
+          <li class="task-item"><span class="task-icon">🍟</span><span>Kohlenhydrate laden — der Körper braucht Energie für Adrenalin und Aufmerksamkeit</span></li>
+          <li class="task-item"><span class="task-icon">🤫</span><span>Wenig reden. Viel essen. Der Ernst der Lage ist jedem bewusst.</span></li>
+        </ul>
+        <div class="dramatic-quote">
+          „Sie saßen zusammen, aßen in Stille — und jeder wusste, was danach kommt. Keiner sprach es aus."
+        </div>
+        <div class="status-row">
+          <span class="badge badge-orange">Letzter Checkpoint</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Psychologie des Moments</div>
+        <div class="card-title" style="font-size:22px;">Stille vor dem Sturm</div>
+        <div class="info-grid" style="margin-top:8px;">
+          <div class="info-card">
+            <div class="info-card-label">Atmosphäre</div>
+            <div class="info-card-value">Gedämpft. Konzentriert. Das Lachen ist verstummt.</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-label">Gedanken</div>
+            <div class="info-card-value">Jeder geht nochmal seinen Plan im Kopf durch.</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-label">Körper</div>
+            <div class="info-card-value">Adrenalin beginnt zu steigen. Das ist normal. Nutze es.</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-label">Entscheidung</div>
+            <div class="info-card-value">Ab hier: kein Rückzug mehr. Die Mission ist real.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ════════════════ PHASE V · 23:00 ════════════════ -->
+<section class="phase-section">
+  <div class="section-img" style="background-image: url('https://images.unsplash.com/photo-1518098268026-4e89f1a2cd8e?w=1800&q=75');"></div>
+  <div class="section-inner">
+    <div class="phase-header">
+      <div class="phase-header-left">
+        <div class="phase-eyebrow">Phase V · Aufbruch · Keine Umkehr</div>
+        <div class="phase-title">Fahrt in die<br>Dunkelheit</div>
+      </div>
+      <div class="phase-time-badge">
+        <div class="phase-time-dot"></div>
+        <span class="phase-time-text">23:00 UHR</span>
+      </div>
+    </div>
+
+    <div class="card-grid cols-3">
+      <div class="card" style="grid-column: span 2;">
+        <div class="card-label">30 Minuten Fahrt · Countdown</div>
+        <div class="card-title">Der Weg ist das letzte Normale</div>
+        <ul class="task-list">
+          <li class="task-item"><span class="task-icon">🚗</span><span>Abfahrt — 30 Minuten Fahrt zum Zielgebiet. Keine Umkehr. Keine Ausreden mehr.</span></li>
+          <li class="task-item"><span class="task-icon">👻</span><span>Horror-Storys über das Waldgebiet werden geteilt — Atmosphäre und Stimmung aufbauen</span></li>
+          <li class="task-item"><span class="task-icon">🔇</span><span>Handys auf lautlos. Wer jetzt noch ablenkt, bleibt im Auto.</span></li>
+          <li class="task-item"><span class="task-icon">🎯</span><span>Letzte Vorbereitung: Kopflampen aufsetzen, Kameras einschalten, Aufnahme starten</span></li>
+          <li class="task-item"><span class="task-icon">🌲</span><span>Parkplatz am Waldrand — von hier geht es nur noch zu Fuß. Der Wald beginnt.</span></li>
+          <li class="task-item"><span class="task-icon">🌡️</span><span>Temperaturcheck: Jacken anziehen, Handschuhe raus — es wird kälter im Wald</span></li>
+        </ul>
+        <div class="status-row">
+          <span class="badge badge-red">In Bewegung</span>
+          <span class="badge badge-red">Alle Systeme aktiv</span>
+          <span class="badge badge-orange">Aufnahme läuft</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Fahrt-Timer</div>
+        <div class="big-stat">30</div>
+        <div class="big-stat-label">Minuten bis Ziel</div>
+        <div class="dramatic-quote" style="margin-top:16px;">Die Straßenlaternen werden weniger. Die Bäume mehr. Und dann — Dunkelheit.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ════════════════ PHASE VI · 00:00 ════════════════ -->
+<section class="phase-section">
+  <div class="section-img" style="background-image: url('https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?w=1800&q=75'); opacity: 0.09 !important;"></div>
+  <div class="section-inner">
+    <div class="phase-header">
+      <div class="phase-header-left">
+        <div class="phase-eyebrow">Phase VI · Point of No Return · Mitternacht</div>
+        <div class="phase-title grad">Der Trip<br>Beginnt.</div>
+      </div>
+      <div class="phase-time-badge" style="border-color: rgba(217,48,37,0.5); box-shadow: 0 0 30px rgba(217,48,37,0.15);">
+        <div class="phase-time-dot"></div>
+        <span class="phase-time-text">00:00 UHR</span>
+      </div>
+    </div>
+
+    <div class="card-grid cols-2">
+      <div class="card midnight-card">
+        <div class="card-label">Mission aktiv · Geistertrip</div>
+        <div class="card-title grad" style="font-size: clamp(36px,4vw,56px);">Betreten des Gebiets</div>
+        <ul class="task-list">
+          <li class="task-item"><span class="task-icon">🌑</span><span>Betreten des Gebiets. Ab hier gelten eigene Regeln. Der Plan ist übernommen von der Nacht.</span></li>
+          <li class="task-item"><span class="task-icon">📹</span><span>Alle Kameras laufen — jede Sekunde wird dokumentiert. Nichts wird ausgelassen.</span></li>
+          <li class="task-item"><span class="task-icon">👥</span><span>Gruppe bleibt zusammen. Immer. Ohne Ausnahme. Niemand geht alleine.</span></li>
+          <li class="task-item"><span class="task-icon">🔦</span><span>Lampen nur wenn nötig — Augen an die Dunkelheit gewöhnen</span></li>
+        </ul>
+        <div class="status-row">
+          <span class="badge badge-red">Mission Aktiv</span>
+          <span class="badge badge-orange">Ausgang: Offen</span>
+        </div>
+      </div>
+
+      <div class="card midnight-card">
+        <div class="card-label">Status · Unbekannt</div>
+        <div class="unknown-banner">
+          <div class="unknown-banner-title">⚠ AUSGANG UNBEKANNT ⚠</div>
+          <div class="unknown-banner-text">
+            Was ab diesem Moment passiert,<br>liegt nicht mehr im Plan.<br><br>
+            Was danach kommt —<br>wird die Nacht entscheiden.
+          </div>
+        </div>
+        <div class="info-grid" style="margin-top:16px;">
+          <div class="info-card">
+            <div class="info-card-label">Geplante Dauer</div>
+            <div class="info-card-value">2–3 Stunden im Gebiet. Rückkehr: ~03:00 Uhr.</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-label">Dokumentation</div>
+            <div class="info-card-value">Alles wird aufgenommen. Die Wahrheit liegt auf dem Band.</div>
+          </div>
+        </div>
+        <div class="dramatic-quote" style="margin-top:16px;">
+          „Manche Nächte verändern einen. Diese hier könnte eine davon sein."
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div style="height:80px;"></div>
+
+<div class="countdown-fixed" id="countdownFixed">
+  <div class="countdown-fixed-label"><span class="countdown-fixed-dot"></span>Bis zum Trip</div>
+  <div class="countdown-fixed-units">
+    <div class="countdown-fixed-unit">
+      <div class="countdown-fixed-value" id="cd-days">00</div>
+      <div class="countdown-fixed-unit-label">Tage</div>
+    </div>
+    <div class="countdown-fixed-sep">:</div>
+    <div class="countdown-fixed-unit">
+      <div class="countdown-fixed-value" id="cd-hours">00</div>
+      <div class="countdown-fixed-unit-label">Std</div>
+    </div>
+    <div class="countdown-fixed-sep">:</div>
+    <div class="countdown-fixed-unit">
+      <div class="countdown-fixed-value" id="cd-mins">00</div>
+      <div class="countdown-fixed-unit-label">Min</div>
+    </div>
+    <div class="countdown-fixed-sep">:</div>
+    <div class="countdown-fixed-unit">
+      <div class="countdown-fixed-value" id="cd-secs">00</div>
+      <div class="countdown-fixed-unit-label">Sek</div>
+    </div>
+  </div>
+  <div class="countdown-fixed-sub">31.10.26 · 21:30 Uhr</div>
+</div>
+
+<script>
+  // Countdown bis 31.10.2026 21:30 Uhr (deutsche Zeit)
+  const targetDate = new Date("2026-10-31T21:30:00+01:00").getTime();
+
+  function updateCountdown() {
+    const now = Date.now();
+    let diff = targetDate - now;
+
+    const daysEl = document.getElementById('cd-days');
+    const hoursEl = document.getElementById('cd-hours');
+    const minsEl = document.getElementById('cd-mins');
+    const secsEl = document.getElementById('cd-secs');
+    const sub = document.querySelector('.countdown-fixed-sub');
+    const label = document.querySelector('.countdown-fixed-label');
+
+    if (diff <= 0) {
+      daysEl.textContent = '00';
+      hoursEl.textContent = '00';
+      minsEl.textContent = '00';
+      secsEl.textContent = '00';
+      if (label) label.innerHTML = '<span class="countdown-fixed-dot"></span>Trip läuft';
+      if (sub) sub.textContent = 'Ausgang: Offen';
+      return;
+    }
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const mins = Math.floor((diff / (1000 * 60)) % 60);
+    const secs = Math.floor((diff / 1000) % 60);
+
+    daysEl.textContent = String(days).padStart(2, '0');
+    hoursEl.textContent = String(hours).padStart(2, '0');
+    minsEl.textContent = String(mins).padStart(2, '0');
+    secsEl.textContent = String(secs).padStart(2, '0');
+  }
+
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+</script>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.phase-section').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
